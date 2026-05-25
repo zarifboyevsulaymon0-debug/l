@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Focus Timer</title>
+    <style>
+        :root {
+            --work-color: #ff5f5b;
+            --break-color: #4caf50;
+            --bg: #1a1a2e;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .timer-card {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 320px;
+        }
+
+        #timer-display {
+            font-size: 80px;
+            font-weight: bold;
+            margin: 20px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .status-label {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 14px;
+            color: var(--work-color);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .start-btn { background: var(--work-color); color: white; }
+        .reset-btn { background: #555; color: white; }
+        
+        button:hover { transform: scale(1.05); opacity: 0.9; }
+        button:active { transform: scale(0.95); }
+
+        .progress-ring {
+            width: 100%;
+            height: 5px;
+            background: #333;
+            margin-top: 20px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background: var(--work-color);
+            transition: width 1s linear;
+        }
+    </style>
+</head>
+<body>
+
+<div class="timer-card">
+    <div id="status" class="status-label">Fokus vaqti</div>
+    <div id="timer-display">25:00</div>
+    
+    <div class="progress-ring">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div class="controls" style="margin-top: 30px;">
+        <button id="startBtn" class="start-btn" onclick="toggleTimer()">Boshlash</button>
+        <button class="reset-btn" onclick="resetTimer()">Reset</button>
+    </div>
+</div>
+
+<script>
+    let timeLeft = 25 * 60;
+    let timerId = null;
+    let isWorkMode = true;
+    let isRunning = false;
+
+    const display = document.getElementById('timer-display');
+    const statusLabel = document.getElementById('status');
+    const progressBar = document.getElementById('progress-bar');
+    const startBtn = document.getElementById('startBtn');
+
+    function updateDisplay() {
+        const mins = Math.floor(timeLeft / 60);
+        const secs = timeLeft % 60;
+        display.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        
+        // Progress bar hisoblash
+        const total = isWorkMode ? 25 * 60 : 5 * 60;
+        const percent = ((total - timeLeft) / total) * 100;
+        progressBar.style.width = percent + "%";
+    }
+
+    function toggleTimer() {
+        if (isRunning) {
+            clearInterval(timerId);
+            startBtn.innerText = "Davom ettirish";
+        } else {
+            timerId = setInterval(() => {
+                timeLeft--;
+                updateDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerId);
+                    switchMode();
+                }
+            }, 1000);
+            startBtn.innerText = "To'xtatish";
+        }
+        isRunning = !isRunning;
+    }
+
+    function switchMode() {
+        isWorkMode = !isWorkMode;
+        timeLeft = isWorkMode ? 25 * 60 : 5 * 60;
+        statusLabel.innerText = isWorkMode ? "Fokus vaqti" : "Tanaffus";
+        statusLabel.style.color = isWorkMode ? "#ff5f5b" : "#4caf50";
+        progressBar.style.background = isWorkMode ? "#ff5f5b" : "#4caf50";
+        
+        alert(isWorkMode ? "Ishni boshlaymiz!" : "Dam oling!");
+        updateDisplay();
+        isRunning = false;
+        startBtn.innerText = "Boshlash";
+    }
+
+    function resetTimer() {
+        clearInterval(timerId);
+        timeLeft = 25 * 60;
+        isWorkMode = true;
+        isRunning = false;
+        updateDisplay();
+        startBtn.innerText = "Boshlash";
+    }
+
+    // Brauzer bildirishnomasi so'rash (ixtiyoriy foydali qism)
+    if (Notification.permission !== 'granted') {
+        Notification.requestPermission();
+    }
+</script>
+
+</body>
+</html>
